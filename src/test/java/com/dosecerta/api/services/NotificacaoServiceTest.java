@@ -1,0 +1,82 @@
+package com.dosecerta.api.services;
+
+import com.dosecerta.api.models.NotificacaoEntity;
+import com.dosecerta.api.repositories.NotificacaoRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDateTime;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class NotificacaoServiceTest {
+
+    @Mock
+    private NotificacaoRepository notificacaoRepository;
+
+    @InjectMocks
+    private NotificacaoService notificacaoService;
+
+    // CA01: ocultarNome = true deve gerar mensagem generica, sem o nome do medicamento
+    @Test
+    void agendarLembrete_ocultarNomeTrue_deveMostrarMensagemGenerica() {
+        // GIVEN (Dado) - paciente 1L, medicamento "Losartana 50mg", horario futuro e privacidade ativada
+        Long pacienteId = 1L;
+        String nomeMedicamento = "Losartana 50mg";
+        LocalDateTime horarioFuturo = LocalDateTime.now().plusHours(1);
+        when(notificacaoRepository.save(any(NotificacaoEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // WHEN (Quando) - chamar agendarLembrete com ocultarNome = true
+        NotificacaoEntity resultado = notificacaoService.agendarLembrete(
+                pacienteId, nomeMedicamento, horarioFuturo, true);
+
+        // THEN (Entao) - mensagem deve ser generica e nao conter o nome do remedio
+        assertEquals("Hora da sua medicacao - DoseCerta", resultado.getMensagemTelaBloqueio());
+        assertFalse(resultado.getMensagemTelaBloqueio().contains(nomeMedicamento),
+                "O nome do medicamento nao deve aparecer na mensagem quando ocultarNome = true");
+        verify(notificacaoRepository, times(1)).save(any(NotificacaoEntity.class));
+    }
+
+    // CA02: ocultarNome = false deve gerar mensagem com o nome do medicamento
+    @Test
+    void agendarLembrete_ocultarNomeFalse_deveMostrarMensagemComMedicamento() {
+        // GIVEN (Dado) - paciente 1L, medicamento "Losartana 50mg", horario futuro e privacidade desativada
+        Long pacienteId = 1L;
+        String nomeMedicamento = "Losartana 50mg";
+        LocalDateTime horarioFuturo = LocalDateTime.now().plusHours(1);
+        when(notificacaoRepository.save(any(NotificacaoEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // WHEN (Quando) - chamar agendarLembrete com ocultarNome = false
+        NotificacaoEntity resultado = notificacaoService.agendarLembrete(
+                pacienteId, nomeMedicamento, horarioFuturo, false);
+
+        // THEN (Entao) - mensagem deve conter explicitamente o nome do medicamento
+        assertEquals("Hora de tomar: Losartana 50mg", resultado.getMensagemTelaBloqueio());
+        verify(notificacaoRepository, times(1)).save(any(NotificacaoEntity.class));
+    }
+
+    // CA03: horario no passado deve lancar excecao e nunca chamar save
+    @Test
+    void agendarLembrete_horarioPassado_deveLancarExcecaoSemSalvar() {
+        // GIVEN (Dado) - horario ja transcorrido (1 hora atras)
+        Long pacienteId = 1L;
+        String nomeMedicamento = "Losartana 50mg";
+        LocalDateTime horarioPassado = LocalDateTime.now().minusHours(1);
+
+        // WHEN (Quando) / THEN (Entao) - deve lancar excecao com mensagem correta e nunca persistir
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> notificacaoService.agendarLembrete(pacienteId, nomeMedicamento, horarioPassado, false)
+        );
+        assertEquals("Horario de lembrete invalido", ex.getMessage());
+        verify(notificacaoRepository, never()).save(any());
+    }
+}
