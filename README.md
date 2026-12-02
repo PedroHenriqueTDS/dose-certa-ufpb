@@ -28,6 +28,7 @@ Todos os artefatos produzidos ao longo do projeto estão centralizados em [`docs
 | Índice Geral da Documentação | [docs/README.md](docs/README.md) | — |
 | Documento de Visão do Produto | [docs/visao-do-produto.md](docs/visao-do-produto.md) | [Documento_de_Visao_do_Produto.pdf](docs/artefatos/Documento_de_Visao_do_Produto.pdf) |
 | Apresentação / Pitch Detalhado | [docs/pitch-dosecerta.md](docs/pitch-dosecerta.md) | [Pitch_DoseCerta_Detalhado.pptx](docs/artefatos/Pitch_DoseCerta_Detalhado.pptx) |
+| Apresentação / Defesa Técnica | [docs/defesa-tecnica-dosecerta.md](docs/defesa-tecnica-dosecerta.md) | [Defesa_Tecnica_DoseCerta.pptx](docs/artefatos/Defesa_Tecnica_DoseCerta.pptx) |
 | Arquitetura do Sistema (UML) | [docs/arquitetura/README.md](docs/arquitetura/README.md) | [diagrama-arquitetura.png](docs/arquitetura/diagrama-arquitetura.png) |
 
 ### Sprints e Backlog (Repositório + Notion)

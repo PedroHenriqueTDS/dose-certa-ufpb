@@ -12,6 +12,8 @@ Centralização de todos os artefatos de Engenharia de Software produzidos pela 
 | Documento de Visão do Produto (PDF original) | Versão original exportada | [Documento_de_Visao_do_Produto.pdf](artefatos/Documento_de_Visao_do_Produto.pdf) |
 | Pitch DoseCerta Detalhado (Markdown) | Transcrição estruturada dos 10 slides da apresentação | [pitch-dosecerta.md](pitch-dosecerta.md) |
 | Pitch DoseCerta Detalhado (PPTX original) | Apresentação de slides original | [Pitch_DoseCerta_Detalhado.pptx](artefatos/Pitch_DoseCerta_Detalhado.pptx) |
+| Defesa Técnica do DoseCerta (Markdown) | Transcrição estruturada dos 15 slides de arquitetura e implementação | [defesa-tecnica-dosecerta.md](defesa-tecnica-dosecerta.md) |
+| Defesa Técnica do DoseCerta (PPTX original) | Apresentação técnica original | [Defesa_Tecnica_DoseCerta.pptx](artefatos/Defesa_Tecnica_DoseCerta.pptx) |
 | Arquitetura do Sistema | Diagrama de componentes UML (PWA + Backend Java + PostgreSQL) e descrição | [arquitetura/README.md](arquitetura/README.md) · [diagrama-arquitetura.png](arquitetura/diagrama-arquitetura.png) |
 
 ---
