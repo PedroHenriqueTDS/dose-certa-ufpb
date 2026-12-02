@@ -178,7 +178,10 @@ Este roteiro reestrutura a conversa gravada com a entrevistada em **blocos temá
 
 ---
 
-## 6. Template de Persona
+## 6. Template e Cartão da Persona
+
+![Persona Maria das Dores](persona_maria_das_dores.png)
 
 Anexo da estrutura de persona preenchido com base nas experiências de Maria das Dores com o uso de medicações e tecnologia:
+- [Cartão visual da Persona — Maria das Dores](persona_maria_das_dores.png)
 - [Template de Persona — Maria das Dores (Google Drive)](https://drive.google.com/file/d/1nLqVbt53WAde8vaC1FDUi5hPwvpirjfC/view?usp=drivesdk)
