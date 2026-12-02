@@ -1,101 +1,83 @@
-# DoseCerta - Backend API (UFPB Campus IV)
+# DoseCerta — UFPB Campus IV
 
-Sistema de apoio ao controle de medicamentos para pacientes, desenvolvido como projeto acadêmico na Universidade Federal da Paraíba - Campus IV.
+Plataforma web responsiva de apoio à rotina de medicação, desenvolvida como projeto acadêmico da disciplina de Engenharia de Software na Universidade Federal da Paraíba (UFPB — Campus IV / BSI).
+
+O DoseCerta auxilia pacientes na organização de horários, registro de doses (concluídas ou adiadas), lembretes com privacidade na tela de bloqueio e consulta rápida a receitas médicas fixadas — **sem substituir orientação médica, realizar diagnósticos ou alterar prescrições**.
 
 ---
 
 ## Equipe
 
-| Membro | Papel |
-|--------|-------|
-| Pedro  | Desenvolvedor |
-| Alex   | Desenvolvedor |
-| Kaua   | Desenvolvedor |
-| Jeff   | Desenvolvedor |
+| Membro | Foco / Domínio | E-mail |
+|---|---|---|
+| Jefferson Souza de Paulo | Dados & LGPD | jefferson.paulo@dcx.ufpb.br |
+| Alex Ian Da Silva | Alertas & Limites | alex.silva@dcx.ufpb.br |
+| Kauã Carlos Adriano Felix da Silva | Acessibilidade | kaua.silva@dcx.ufpb.br |
+| Pedro Henrique Trajano da Silva | Receitas & Ética | pedro.trajano@dcx.ufpb.br |
 
 ---
 
-## Arquitetura
+## Localização dos Artefatos do Projeto
 
-O backend segue o padrao de **Monolito Modular em 3 Camadas**, organizado pelo pacote base `com.dosecerta.api`:
+Todos os artefatos produzidos ao longo do projeto estão centralizados em [`docs/`](docs/README.md) e vinculados abaixo com suas referências originais no Notion.
 
-```
-com.dosecerta.api
-├── controllers      (Camada de Apresentacao - endpoints REST)
-├── services         (Camada de Negocio - regras e orquestracao)
-├── repositories     (Camada de Dados - acesso ao banco via Spring Data JPA)
-├── models           (Entidades JPA e enumeracoes de dominio)
-└── security         (Contratos de seguranca, ex.: TokenProvider)
-```
+### Documentação, Apresentação e Arquitetura
 
-**Tecnologias principais:**
+| Artefato | Local no Repositório | Arquivo Original |
+|---|---|---|
+| Índice Geral da Documentação | [docs/README.md](docs/README.md) | — |
+| Documento de Visão do Produto | [docs/visao-do-produto.md](docs/visao-do-produto.md) | [Documento_de_Visao_do_Produto.pdf](docs/artefatos/Documento_de_Visao_do_Produto.pdf) |
+| Apresentação / Pitch Detalhado | [docs/pitch-dosecerta.md](docs/pitch-dosecerta.md) | [Pitch_DoseCerta_Detalhado.pptx](docs/artefatos/Pitch_DoseCerta_Detalhado.pptx) |
+| Arquitetura do Sistema (UML) | [docs/arquitetura/README.md](docs/arquitetura/README.md) | [diagrama-arquitetura.png](docs/arquitetura/diagrama-arquitetura.png) |
 
-- Java 17 com Spring Boot 3
-- Spring Data JPA com PostgreSQL (producao) e H2 (testes)
-- Maven como gerenciador de dependencias e build
-- JUnit 5 + Mockito para testes unitarios (ciclo TDD)
+### Sprints e Backlog (Repositório + Notion)
 
----
-
-## Backlog - Sprint 5
-
-**Capacidade da equipe:** 13 Story Points em 12 dias  
-**Tecnica de estimativa:** Planning Poker - Escala de Fibonacci
-
-| ID       | User Story                                                      | Prioridade           | Estimativa | Status na Sprint   |
-|----------|-----------------------------------------------------------------|----------------------|------------|--------------------|
-| US 21    | Marcar dose como "Concluida/Adiada" e consultar Historico       | Essencial            | 8 SP       | Selecionada        |
-| US 22    | Autenticacao simples (PIN de 4 digitos / Biometria)             | Essencial            | 5 SP       | Selecionada        |
-| US 10    | Lembretes de medicacao com Privacidade (LGPD)                   | Essencial            | 5 SP       | Fora da Sprint     |
-| US 23    | Fixar foto da receita medica ativa na tela inicial              | Importante           | 3 SP       | Fora da Sprint     |
-| US-RNF 05 | Sincronizacao offline e armazenamento local (PWA)              | Desejavel/Importante | 13 SP      | Fora da Sprint     |
-
-> US 21 e US 22 foram selecionadas pois somam exatamente 13 SP, preenchendo a capacidade total da Sprint 5.
+| Artefato / Sprint | Local no Repositório | Link no Notion |
+|---|---|---|
+| **Backlog de User Stories Éticas (Sprint 1)** | [docs/sprint-1/backlog-etico.md](docs/sprint-1/backlog-etico.md) | [Abrir no Notion](https://app.notion.com/p/3f13e3d0687081eb85ccd86a07851650?v=3f13e3d0687081eea919000cbf98dfd3) |
+| **Sprint 1** | [docs/sprint-1/README.md](docs/sprint-1/README.md) | [Abrir no Notion](https://app.notion.com/p/Sprint-1-DoseCerta-3bf3e3d068708025810ec3d8d0c4993e) |
+| **Sprint 2** (+ protótipos em [prototipos/](docs/sprint-2/prototipos/)) | [docs/sprint-2/README.md](docs/sprint-2/README.md) | [Abrir no Notion](https://app.notion.com/p/Sprint-2-DoseCerta-03692abfa40049c3ab89f9fb3ac8e6bc) |
+| **Sprint 3** | [docs/sprint-3/README.md](docs/sprint-3/README.md) | [Abrir no Notion](https://app.notion.com/p/Sprint-3-DoseCerta-398331c649b84561b3e5c5e88bef430c) |
+| **Sprint 4** | [docs/sprint-4/README.md](docs/sprint-4/README.md) | [Abrir no Notion](https://app.notion.com/p/Sprint-4-Arquitetura-do-Sistema-e6b3e3d068708279a4fa81a0ffc5e860) |
+| **Sprint 5** (+ [V&V / Aceitação](docs/validacao_aceitacao_sprint5.md)) | [docs/sprint-5/README.md](docs/sprint-5/README.md) | [Abrir no Notion](https://app.notion.com/p/Sprint-5-41b3e3d068708031927dfc7aa2507932) |
+| **Sprint 6** (+ [Planejamento](docs/sprint-6/planejamento_sprint6.md) · [TDD US 10](docs/sprint-6/evidencias_tdd_us10.md)) | [docs/sprint-6/README.md](docs/sprint-6/README.md) | [Abrir no Notion](https://app.notion.com/p/Sprint-6-4233e3d0687080d38ea8d9306310397e) |
 
 ---
 
-## Como executar os testes
+## Arquitetura do Backend
 
-### Pre-requisitos
+O backend utiliza o padrão **Monólito Modular em 3 Camadas** em Java 17 com Spring Boot 3.3.0 (`com.dosecerta.api`):
 
-- JDK 17 ou superior instalado e configurado no PATH
-- Maven 3.8 ou superior instalado
-
-### Executar todos os testes unitarios
-
-```bash
-mvn test
+```
+src/
+├── main/java/com/dosecerta/api/
+│   ├── controllers/     # Endpoints REST e DTOs de entrada
+│   ├── services/        # Regras de negócio
+│   ├── repositories/    # Persistência Spring Data JPA (PostgreSQL / H2)
+│   ├── models/          # Entidades JPA e enums de domínio
+│   └── security/        # Contratos de segurança (TokenProvider)
+└── test/java/com/dosecerta/api/
+    ├── controllers/     # Testes WebMvcTest / MockMvc
+    └── services/        # Testes unitários TDD (JUnit 5 + Mockito)
 ```
 
-### Executar com limpeza de artefatos anteriores (recomendado na primeira execucao)
+### Principais Endpoints da API
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/api/v1/auth/login` | Autenticação simplificada via PIN |
+| `PATCH` | `/api/v1/doses/{id}/concluir` | Registrar dose como concluída |
+| `PATCH` | `/api/v1/doses/{id}/adiar` | Adiar dose em 15 minutos |
+| `POST` | `/api/v1/notificacoes` | Agendar lembrete com privacidade |
+| `POST` | `/api/v1/receitas/fixar` | Fixar receita médica na tela inicial |
+| `GET` | `/api/v1/receitas/paciente/{pacienteId}/fixada` | Consultar receita fixada ativa |
+
+---
+
+## Como Executar os Testes
+
+Pré-requisitos: **JDK 17+** e **Maven 3.8+**.
 
 ```bash
 mvn clean test
 ```
-
-### Resultado esperado
-
-```
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
-BUILD SUCCESS
-```
-
-Os testes cobrem os servicos `AuthService` (3 casos) e `DoseService` (3 casos) com mocks via Mockito, sem necessidade de banco de dados ativo.
-
----
-
-## Endpoints da API
-
-**Base URL:** `http://localhost:8080`
-
-| Metodo | Rota                          | Descricao                        | Resposta de Sucesso |
-|--------|-------------------------------|----------------------------------|---------------------|
-| POST   | `/api/v1/auth/login`          | Autenticar usuario via PIN       | `200 {"token": "..."}` |
-| PATCH  | `/api/v1/doses/{id}/concluir` | Registrar dose como concluida    | `200 OK`            |
-| PATCH  | `/api/v1/doses/{id}/adiar`    | Adiar dose em 15 minutos         | `200 OK`            |
-
----
-
-## Documentacao adicional
-
-- [Validacao e Aceite da Sprint 5](docs/validacao_aceitacao_sprint5.md)
