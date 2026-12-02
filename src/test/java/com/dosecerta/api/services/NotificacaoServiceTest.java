@@ -79,4 +79,36 @@ class NotificacaoServiceTest {
         assertEquals("Horario de lembrete invalido", ex.getMessage());
         verify(notificacaoRepository, never()).save(any());
     }
+
+    // Borda CA03: horario nulo deve lancar excecao e nunca chamar save
+    @Test
+    void agendarLembrete_horarioNulo_deveLancarExcecaoSemSalvar() {
+        // GIVEN (Dado) - horario nao informado (null)
+        Long pacienteId = 1L;
+        String nomeMedicamento = "Losartana 50mg";
+
+        // WHEN (Quando) / THEN (Entao) - deve lancar excecao e nunca persistir
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> notificacaoService.agendarLembrete(pacienteId, nomeMedicamento, null, false)
+        );
+        assertEquals("Horario de lembrete invalido", ex.getMessage());
+        verify(notificacaoRepository, never()).save(any());
+    }
+
+    // Borda CA02: nome do medicamento vazio com ocultarNome = false deve lancar excecao sem salvar
+    @Test
+    void agendarLembrete_ocultarNomeFalseENomeMedicamentoVazio_deveLancarExcecaoSemSalvar() {
+        // GIVEN (Dado) - privacidade desativada e nome do medicamento em branco
+        Long pacienteId = 1L;
+        LocalDateTime horarioFuturo = LocalDateTime.now().plusHours(1);
+
+        // WHEN (Quando) / THEN (Entao) - deve lancar excecao e nunca persistir
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> notificacaoService.agendarLembrete(pacienteId, "   ", horarioFuturo, false)
+        );
+        assertEquals("Nome do medicamento obrigatorio", ex.getMessage());
+        verify(notificacaoRepository, never()).save(any());
+    }
 }
