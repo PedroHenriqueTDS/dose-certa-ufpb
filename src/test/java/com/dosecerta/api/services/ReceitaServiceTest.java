@@ -25,13 +25,10 @@ class ReceitaServiceTest {
     @InjectMocks
     private ReceitaService receitaService;
 
-    // CA01: Fixar nova receita deve desativar a anterior e ativar a nova, chamando save 2x
     @Test
     void fixarReceita_comReceitaAntigaFixada_deveDesfixarAntigaEFixarNova() {
-        // GIVEN (Dado) - paciente 1L com receita antiga (id=10L) ainda fixada
         Long pacienteId = 1L;
         String novaUrl = "uploads/receita_novembro.jpg";
-
         ReceitaEntity receitaAntiga = new ReceitaEntity();
         receitaAntiga.setId(10L);
         receitaAntiga.setFixada(true);
@@ -41,54 +38,90 @@ class ReceitaServiceTest {
         when(receitaRepository.save(any(ReceitaEntity.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        // WHEN (Quando) - chamar fixarReceita com a nova URL de imagem
         ReceitaEntity novaReceita = receitaService.fixarReceita(pacienteId, novaUrl);
 
-        // THEN (Entao) - save chamado 2x: 1a com a antiga (fixada=false), 2a com a nova (fixada=true)
         ArgumentCaptor<ReceitaEntity> captor = ArgumentCaptor.forClass(ReceitaEntity.class);
         verify(receitaRepository, times(2)).save(captor.capture());
-
         List<ReceitaEntity> salvas = captor.getAllValues();
-        assertFalse(salvas.get(0).isFixada(), "A receita antiga deve ter fixada = false apos desvincular");
-        assertTrue(salvas.get(1).isFixada(), "A nova receita deve ter fixada = true");
+
+        assertFalse(salvas.get(0).isFixada(), "A receita anterior deve ser desfixada primeiro");
+        assertTrue(salvas.get(1).isFixada(), "A receita nova deve ficar ativa");
         assertEquals(novaUrl, salvas.get(1).getUrlImagem());
+        assertEquals(pacienteId, salvas.get(1).getPacienteId());
+        assertNotNull(salvas.get(1).getDataUpload());
         assertTrue(novaReceita.isFixada());
         assertEquals(novaUrl, novaReceita.getUrlImagem());
     }
 
-    // CA02: obterReceitaFixada deve retornar a receita ativa do paciente
+    @Test
+    void fixarReceita_semReceitaAnterior_deveSalvarSomenteNovaReceitaFixada() {
+        Long pacienteId = 1L;
+        when(receitaRepository.findByPacienteIdAndFixadaTrue(pacienteId)).thenReturn(Optional.empty());
+        when(receitaRepository.save(any(ReceitaEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        ReceitaEntity resultado = receitaService.fixarReceita(pacienteId, "uploads/receita.png");
+
+        verify(receitaRepository, times(1)).save(any(ReceitaEntity.class));
+        assertEquals(pacienteId, resultado.getPacienteId());
+        assertEquals("uploads/receita.png", resultado.getUrlImagem());
+        assertTrue(resultado.isFixada());
+    }
+
+    @Test
+    void fixarReceita_comExtensaoJpegMaiusculaEParametros_deveAceitarFormato() {
+        Long pacienteId = 1L;
+        String url = "https://exemplo.test/receitas/documento.JPEG?token=abc#pagina";
+        when(receitaRepository.findByPacienteIdAndFixadaTrue(pacienteId)).thenReturn(Optional.empty());
+        when(receitaRepository.save(any(ReceitaEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        ReceitaEntity resultado = receitaService.fixarReceita(pacienteId, url);
+
+        assertEquals(url, resultado.getUrlImagem());
+        assertTrue(resultado.isFixada());
+        verify(receitaRepository).save(any(ReceitaEntity.class));
+    }
+
     @Test
     void obterReceitaFixada_comReceitaAtiva_deveRetornarReceitaFixada() {
-        // GIVEN (Dado) - paciente 1L possui uma receita fixada com URL "uploads/receita.png"
         Long pacienteId = 1L;
         ReceitaEntity receitaFixada = new ReceitaEntity();
         receitaFixada.setFixada(true);
         receitaFixada.setUrlImagem("uploads/receita.png");
-
         when(receitaRepository.findByPacienteIdAndFixadaTrue(pacienteId))
                 .thenReturn(Optional.of(receitaFixada));
 
-        // WHEN (Quando) - chamar obterReceitaFixada para o paciente
         ReceitaEntity resultado = receitaService.obterReceitaFixada(pacienteId);
 
-        // THEN (Entao) - deve retornar a receita com fixada=true e a URL correta
         assertTrue(resultado.isFixada());
         assertEquals("uploads/receita.png", resultado.getUrlImagem());
     }
 
-    // CA03: extensao de arquivo invalida deve lancar excecao sem interagir com o repositorio
+    @Test
+    void obterReceitaFixada_semReceitaAtiva_deveLancarReceitaNaoEncontrada() {
+        Long pacienteId = 1L;
+        when(receitaRepository.findByPacienteIdAndFixadaTrue(pacienteId)).thenReturn(Optional.empty());
+
+        assertThrows(ReceitaNaoEncontradaException.class,
+                () -> receitaService.obterReceitaFixada(pacienteId));
+    }
+
     @Test
     void fixarReceita_extensaoInvalida_deveLancarExcecaoSemInteragirComRepositorio() {
-        // GIVEN (Dado) - URL apontando para arquivo .txt (formato nao permitido)
-        Long pacienteId = 1L;
-        String urlInvalida = "uploads/receita.txt";
-
-        // WHEN (Quando) / THEN (Entao) - deve lancar excecao com mensagem de formato invalido
         IllegalArgumentException ex = assertThrows(
                 IllegalArgumentException.class,
-                () -> receitaService.fixarReceita(pacienteId, urlInvalida)
+                () -> receitaService.fixarReceita(1L, "uploads/receita.txt")
         );
-        assertEquals("Formato de imagem invalido. Use JPG ou PNG", ex.getMessage());
+
+        assertEquals("Formato de imagem invalido. Use JPG, JPEG ou PNG", ex.getMessage());
+        verifyNoInteractions(receitaRepository);
+    }
+
+    @Test
+    void fixarReceita_comPacienteInvalido_deveFalharAntesDeAcessarRepositorio() {
+        assertThrows(IllegalArgumentException.class,
+                () -> receitaService.fixarReceita(null, "uploads/receita.jpg"));
         verifyNoInteractions(receitaRepository);
     }
 }
