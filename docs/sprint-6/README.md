@@ -4,6 +4,8 @@
 > Documentos complementares da Sprint 6 no repositório:
 > - [planejamento_sprint6.md](planejamento_sprint6.md)
 > - [evidencias_tdd_us10.md](evidencias_tdd_us10.md)
+> - [consolidado_testes_sprint6.md](consolidado_testes_sprint6.md)
+> - [atas_sprint6.md](atas_sprint6.md)
 
 - **Status:** Concluída
 - **Duração:** 7 dias (25/11/2026 a 02/12/2026)
@@ -74,7 +76,7 @@ Na Sprint 5, a equipe entregou 13 Story Points em 12 dias (média aproximada de 
 
 | Critério de Qualidade | Status | Evidência |
 |---|---|---|
-| Verificação (Código) | Parcial / Pendente no repo | `ReceitaController.java`, `ReceitaNaoEncontradaException.java`, `ReceitaServiceTest.java` e `ReceitaControllerTest.java` versionados (classe `ReceitaService.java` removida no commit `e099629` aguarda restauração) |
+| Verificação (Código) | Implementado; evidência do `mvn` a registrar | `ReceitaService.java` restaurado (removido por engano no commit `e099629`), junto com `ReceitaController.java`, `ReceitaNaoEncontradaException.java`, `ReceitaServiceTest.java` (7) e `ReceitaControllerTest.java` (4). Resultado de `mvn clean test` em [consolidado_testes_sprint6.md](consolidado_testes_sprint6.md) |
 | Validação (Negócio) | Aprovado | Cenários CA01, CA02 e CA03 validados na Sprint Review |
 | Status da US 23 | **DONE** | User Story concluída no Backlog da Sprint 6 |
 

@@ -60,6 +60,7 @@ src/
 │   └── security/        # Contratos de segurança (TokenProvider)
 └── test/java/com/dosecerta/api/
     ├── controllers/     # Testes WebMvcTest / MockMvc
+    ├── repositories/    # Testes DataJpaTest com H2 (mapeamento JPA e consultas)
     └── services/        # Testes unitários TDD (JUnit 5 + Mockito)
 ```
 
@@ -76,10 +77,60 @@ src/
 
 ---
 
+### Persistência
+
+PostgreSQL em execução (`ddl-auto=update`) e **H2 em memória** nos testes de repositório (`@DataJpaTest`).
+
+| Entidade | Tabela | Colunas |
+|---|---|---|
+| `NotificacaoEntity` | `notificacoes` | `id`, `paciente_id`, `horario_agendado`, `mensagem_tela_bloqueio`, `ocultar_nome` |
+| `ReceitaEntity` | `receitas` | `id`, `paciente_id`, `url_imagem`, `fixada`, `data_upload` |
+| `DoseEntity` | `historico_doses` | `id`, `paciente_id`, `id_medicamento`, `horario_programado`, `horario_tomado`, `status` |
+
+A consulta `ReceitaRepository.findByPacienteIdAndFixadaTrue(pacienteId)` retorna a receita fixada ativa do paciente. A regra de que existe **uma única** receita fixada por paciente é garantida pelo `ReceitaService` (desfixa a anterior antes de fixar a nova); o banco ainda não impõe essa restrição.
+
+---
+
+## Backlog da Sprint 6
+
+Sprint de 7 dias (25/11/2026 a 02/12/2026) com capacidade de **8 Story Points**.
+
+| ID | User Story | Prioridade | SP | Situação |
+|---|---|---|---|---|
+| US 21 | Marcar dose como "Concluída/Adiada" e Histórico | Essencial | 8 | Concluída (Sprint 5) |
+| US 22 | Autenticação simples (PIN 4 dígitos / Biometria) | Essencial | 5 | Concluída (Sprint 5) |
+| **US 10** | Lembretes de medicação com Privacidade (LGPD) | Essencial | 5 | **Selecionada (Sprint 6)** |
+| **US 23** | Fixar foto da receita médica ativa na tela inicial | Importante | 3 | **Selecionada (Sprint 6)** |
+| US-RNF 05 | Sincronização offline e armazenamento local (PWA) | Desejável / Importante | 13 | Backlog futuro |
+
+Detalhes em [docs/sprint-6/](docs/sprint-6/README.md): [planejamento](docs/sprint-6/planejamento_sprint6.md), [evidências TDD da US 10](docs/sprint-6/evidencias_tdd_us10.md), [consolidado de testes e evidências](docs/sprint-6/consolidado_testes_sprint6.md) e [modelo de atas](docs/sprint-6/atas_sprint6.md).
+
+---
+
 ## Como Executar os Testes
 
 Pré-requisitos: **JDK 17+** e **Maven 3.8+**.
 
 ```bash
 mvn clean test
+```
+
+### Suíte de testes (contagem por métodos `@Test`)
+
+| Classe de teste | Tipo | User Story | Testes |
+|---|---|---|---|
+| `AuthServiceTest` | Unitário (Mockito) | US 22 | 3 |
+| `DoseServiceTest` | Unitário (Mockito) | US 21 | 3 |
+| `NotificacaoServiceTest` | Unitário (Mockito) | US 10 | 5 |
+| `NotificacaoControllerTest` | `@WebMvcTest` | US 10 | 4 |
+| `ReceitaServiceTest` | Unitário (Mockito) | US 23 | 7 |
+| `ReceitaControllerTest` | `@WebMvcTest` | US 23 | 4 |
+| `NotificacaoRepositoryTest` | `@DataJpaTest` (H2) | US 10 | 5 |
+| `ReceitaRepositoryTest` | `@DataJpaTest` (H2) | US 23 | 8 |
+| **Total** | | | **39** (6 da Sprint 5 + 33 da Sprint 6) |
+
+Para rodar somente os testes de persistência:
+
+```bash
+mvn test -Dtest=NotificacaoRepositoryTest,ReceitaRepositoryTest
 ```
