@@ -21,7 +21,11 @@ public class NotificacaoEntity {
 
     private String mensagemTelaBloqueio;
 
+    private String nomeMedicamento;
+
     private boolean ocultarNome;
+
+    private Boolean notificada = false;
 
     public NotificacaoEntity() {}
 
@@ -57,6 +61,9 @@ public class NotificacaoEntity {
         this.mensagemTelaBloqueio = mensagemTelaBloqueio;
     }
 
+    public String getNomeMedicamento() { return nomeMedicamento; }
+    public void setNomeMedicamento(String nomeMedicamento) { this.nomeMedicamento = nomeMedicamento; }
+
     public boolean isOcultarNome() {
         return ocultarNome;
     }
@@ -64,4 +71,7 @@ public class NotificacaoEntity {
     public void setOcultarNome(boolean ocultarNome) {
         this.ocultarNome = ocultarNome;
     }
+
+    public boolean isNotificada() { return Boolean.TRUE.equals(notificada); }
+    public void setNotificada(Boolean notificada) { this.notificada = notificada; }
 }

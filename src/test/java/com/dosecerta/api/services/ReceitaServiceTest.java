@@ -9,6 +9,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -84,6 +88,57 @@ class ReceitaServiceTest {
     }
 
     @Test
+    void fixarReceita_comFotoPng_deveSalvarConteudoEContentType() throws IOException {
+        Long pacienteId = 1L;
+        byte[] foto = criarImagem("png");
+        when(receitaRepository.findByPacienteIdAndFixadaTrue(pacienteId)).thenReturn(Optional.empty());
+        when(receitaRepository.save(any(ReceitaEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        ReceitaEntity resultado = receitaService.fixarReceita(pacienteId, foto);
+
+        assertArrayEquals(foto, resultado.getImagem());
+        assertEquals("image/png", resultado.getTipoImagem());
+        assertNull(resultado.getUrlImagem());
+        assertTrue(resultado.isFixada());
+    }
+
+    @Test
+    void fixarReceita_comFotoJpeg_deveSalvarContentTypeCorreto() throws IOException {
+        when(receitaRepository.findByPacienteIdAndFixadaTrue(1L)).thenReturn(Optional.empty());
+        when(receitaRepository.save(any(ReceitaEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        ReceitaEntity resultado = receitaService.fixarReceita(1L, criarImagem("jpg"));
+
+        assertEquals("image/jpeg", resultado.getTipoImagem());
+    }
+
+    @Test
+    void fixarReceita_comConteudoQueNaoEImagem_deveFalharSemAcessarRepositorio() {
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> receitaService.fixarReceita(1L, new byte[]{1, 2, 3})
+        );
+
+        assertEquals("Formato de imagem invalido. Use JPG, JPEG ou PNG", ex.getMessage());
+        verifyNoInteractions(receitaRepository);
+    }
+
+    @Test
+    void fixarReceita_comImagemMaiorQue5Mb_deveFalharSemAcessarRepositorio() {
+        byte[] foto = new byte[5 * 1024 * 1024 + 1];
+
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> receitaService.fixarReceita(1L, foto)
+        );
+
+        assertEquals("A imagem deve ter no máximo 5 MB", ex.getMessage());
+        verifyNoInteractions(receitaRepository);
+    }
+
+    @Test
     void obterReceitaFixada_comReceitaAtiva_deveRetornarReceitaFixada() {
         Long pacienteId = 1L;
         ReceitaEntity receitaFixada = new ReceitaEntity();
@@ -123,5 +178,12 @@ class ReceitaServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> receitaService.fixarReceita(null, "uploads/receita.jpg"));
         verifyNoInteractions(receitaRepository);
+    }
+
+    private byte[] criarImagem(String formato) throws IOException {
+        BufferedImage image = new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        ImageIO.write(image, formato, output);
+        return output.toByteArray();
     }
 }

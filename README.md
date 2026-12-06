@@ -68,23 +68,40 @@ src/
 
 | Método | Rota | Descrição |
 |---|---|---|
+| `POST` | `/api/v1/auth/register` | Criar conta com identificador numérico e PIN |
 | `POST` | `/api/v1/auth/login` | Autenticação simplificada via PIN |
+| `GET` | `/api/v1/doses` | Consultar doses do paciente autenticado |
+| `POST` | `/api/v1/doses` | Cadastrar dose para o paciente autenticado |
 | `PATCH` | `/api/v1/doses/{id}/concluir` | Registrar dose como concluída |
 | `PATCH` | `/api/v1/doses/{id}/adiar` | Adiar dose em 15 minutos |
+| `GET` | `/api/v1/notificacoes` | Consultar lembretes do paciente autenticado |
 | `POST` | `/api/v1/notificacoes` | Agendar lembrete com privacidade |
-| `POST` | `/api/v1/receitas/fixar` | Fixar receita médica na tela inicial |
-| `GET` | `/api/v1/receitas/paciente/{pacienteId}/fixada` | Consultar receita fixada ativa |
+| `DELETE` | `/api/v1/notificacoes/{id}` | Remover lembrete próprio |
+| `PATCH` | `/api/v1/notificacoes/{id}/notificada` | Registrar entrega de um lembrete próprio |
+| `POST` | `/api/v1/receitas/fixar` | Fixar receita via imagem multipart (JPG, JPEG ou PNG, até 5 MB) |
+| `GET` | `/api/v1/receitas/paciente/{pacienteId}/fixada` | Consultar metadados da receita fixada |
+| `GET` | `/api/v1/receitas/paciente/{pacienteId}/fixada/imagem` | Acessar a foto com o token do próprio paciente |
 
 ---
 
+## Interface Web
+
+O frontend é servido pelo Spring Boot. Após iniciar a aplicação, acesse `http://localhost:8080/`.
+
+- A aba **Criar conta** cria um usuário com identificador numérico escolhido e PIN de 4 dígitos; o PIN é armazenado com hash.
+- O token de login fica somente em memória no navegador.
+- A agenda, os lembretes e as receitas usam a API; lembretes e confirmações de dose têm suporte offline limitado documentado na interface.
+- A foto de receita é armazenada como dado binário no PostgreSQL, limitada a JPG, JPEG ou PNG de até 5 MB.
+- O acesso à receita e à foto exige token do paciente correspondente. Os tokens expiram após 8 horas e são invalidados quando a API reinicia.
+- As imagens não têm criptografia em nível de aplicação no banco. Esta versão é para desenvolvimento local; criptografia em repouso deve ser implementada antes de uso real.
 ### Persistência
 
 PostgreSQL em execução (`ddl-auto=update`) e **H2 em memória** nos testes de repositório (`@DataJpaTest`).
 
 | Entidade | Tabela | Colunas |
 |---|---|---|
-| `NotificacaoEntity` | `notificacoes` | `id`, `paciente_id`, `horario_agendado`, `mensagem_tela_bloqueio`, `ocultar_nome` |
-| `ReceitaEntity` | `receitas` | `id`, `paciente_id`, `url_imagem`, `fixada`, `data_upload` |
+| `NotificacaoEntity` | `notificacoes` | `id`, `paciente_id`, `horario_agendado`, `mensagem_tela_bloqueio`, `ocultar_nome`, `nome_medicamento`, `notificada` |
+| `ReceitaEntity` | `receitas` | `id`, `paciente_id`, `url_imagem`, `imagem`, `tipo_imagem`, `fixada`, `data_upload` |
 | `DoseEntity` | `historico_doses` | `id`, `paciente_id`, `id_medicamento`, `horario_programado`, `horario_tomado`, `status` |
 
 A consulta `ReceitaRepository.findByPacienteIdAndFixadaTrue(pacienteId)` retorna a receita fixada ativa do paciente. A regra de que existe **uma única** receita fixada por paciente é garantida pelo `ReceitaService` (desfixa a anterior antes de fixar a nova); o banco ainda não impõe essa restrição.

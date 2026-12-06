@@ -1,5 +1,7 @@
 package com.dosecerta.api.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -18,6 +20,11 @@ public class ReceitaEntity {
     private Long pacienteId;
 
     private String urlImagem;
+
+    @Column(length = 5_242_880)
+    private byte[] imagem;
+
+    private String tipoImagem;
 
     private boolean fixada;
 
@@ -47,6 +54,23 @@ public class ReceitaEntity {
 
     public void setUrlImagem(String urlImagem) {
         this.urlImagem = urlImagem;
+    }
+
+    @JsonIgnore
+    public byte[] getImagem() {
+        return imagem;
+    }
+
+    public void setImagem(byte[] imagem) {
+        this.imagem = imagem;
+    }
+
+    public String getTipoImagem() {
+        return tipoImagem;
+    }
+
+    public void setTipoImagem(String tipoImagem) {
+        this.tipoImagem = tipoImagem;
     }
 
     public boolean isFixada() {

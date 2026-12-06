@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -71,7 +72,23 @@ class ReceitaRepositoryTest {
         Set<String> nomes = new HashSet<>();
         colunas.forEach(coluna -> nomes.add(coluna.toString()));
 
-        assertEquals(Set.of("ID", "PACIENTE_ID", "URL_IMAGEM", "FIXADA", "DATA_UPLOAD"), nomes);
+        assertEquals(Set.of("ID", "PACIENTE_ID", "URL_IMAGEM", "IMAGEM", "TIPO_IMAGEM", "FIXADA", "DATA_UPLOAD"), nomes);
+    }
+
+    @Test
+    void salvarReceita_devePersistirFotoEContentType() {
+        byte[] foto = {0, 1, 2, 3};
+        ReceitaEntity receita = criarReceita(1L, null, true);
+        receita.setImagem(foto);
+        receita.setTipoImagem("image/png");
+
+        ReceitaEntity salva = receitaRepository.save(receita);
+        entityManager.flush();
+        entityManager.clear();
+
+        ReceitaEntity recuperada = receitaRepository.findById(salva.getId()).orElseThrow();
+        assertArrayEquals(foto, recuperada.getImagem());
+        assertEquals("image/png", recuperada.getTipoImagem());
     }
 
     @Test

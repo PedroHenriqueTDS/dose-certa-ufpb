@@ -9,6 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -110,5 +111,44 @@ class NotificacaoServiceTest {
         );
         assertEquals("Nome do medicamento obrigatorio", ex.getMessage());
         verify(notificacaoRepository, never()).save(any());
+    }
+
+    @Test
+    void listar_deveFiltrarPeloPaciente() {
+        notificacaoService.listar(4L);
+        verify(notificacaoRepository).findByPacienteIdOrderByHorarioAgendadoAsc(4L);
+    }
+
+    @Test
+    void remover_lembreteDoProprioPaciente_deveExcluir() {
+        NotificacaoEntity item = new NotificacaoEntity();
+        item.setId(3L);
+        item.setPacienteId(4L);
+        when(notificacaoRepository.findById(3L)).thenReturn(Optional.of(item));
+        notificacaoService.remover(3L, 4L);
+        verify(notificacaoRepository).delete(item);
+    }
+
+    @Test
+    void remover_lembreteDeOutroPaciente_deveNegar() {
+        NotificacaoEntity item = new NotificacaoEntity();
+        item.setId(3L);
+        item.setPacienteId(5L);
+        when(notificacaoRepository.findById(3L)).thenReturn(Optional.of(item));
+        assertThrows(SecurityException.class, () -> notificacaoService.remover(3L, 4L));
+        verify(notificacaoRepository, never()).delete(any());
+    }
+
+    @Test
+    void marcarComoNotificada_lembreteVencido_devePersistirUmaVez() {
+        NotificacaoEntity item = new NotificacaoEntity();
+        item.setId(3L);
+        item.setPacienteId(4L);
+        item.setHorarioAgendado(LocalDateTime.now().minusMinutes(1));
+        when(notificacaoRepository.findById(3L)).thenReturn(Optional.of(item));
+        assertTrue(notificacaoService.marcarComoNotificada(3L, 4L));
+        assertTrue(item.isNotificada());
+        assertFalse(notificacaoService.marcarComoNotificada(3L, 4L));
+        verify(notificacaoRepository, times(1)).save(item);
     }
 }

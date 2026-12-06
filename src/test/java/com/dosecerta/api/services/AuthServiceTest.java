@@ -1,6 +1,8 @@
 package com.dosecerta.api.services;
 
+import com.dosecerta.api.models.UsuarioEntity;
 import com.dosecerta.api.repositories.UsuarioRepository;
+import com.dosecerta.api.security.PinHasher;
 import com.dosecerta.api.security.TokenProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,68 +18,80 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
 
-    @Mock
-    private UsuarioRepository usuarioRepository;
+    @Mock private UsuarioRepository usuarioRepository;
+    @Mock private TokenProvider tokenProvider;
 
-    @Mock
-    private TokenProvider tokenProvider;
-
+    private PinHasher pinHasher;
     private AuthService authService;
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(usuarioRepository, tokenProvider);
+        pinHasher = new PinHasher();
+        authService = new AuthService(usuarioRepository, tokenProvider, pinHasher);
     }
 
-    // CA01: PIN correto deve retornar o token gerado pelo TokenProvider
     @Test
-    void autenticarComPin_pinCorreto_deveRetornarToken() {
-        // GIVEN (Dado) - usuário 1L com PIN "1234" cadastrado e token esperado configurado
-        Long userId = 1L;
-        String pin = "1234";
-        String tokenEsperado = "jwt.token.gerado";
-        when(usuarioRepository.buscarPinPorUsuarioId(userId)).thenReturn(Optional.of(pin));
-        when(tokenProvider.gerarToken(userId)).thenReturn(tokenEsperado);
+    void autenticarComPin_pinLegadoCorreto_deveMigrarHashEEmitirToken() {
+        UsuarioEntity usuario = usuario("1234");
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
+        when(tokenProvider.gerarToken(1L)).thenReturn("token");
 
-        // WHEN (Quando) - autenticar com o PIN correto
-        String tokenRetornado = authService.autenticarComPin(userId, pin);
+        assertEquals("token", authService.autenticarComPin(1L, "1234", "client-a"));
 
-        // THEN (Então) - deve retornar o token e ter chamado o TokenProvider
-        assertEquals(tokenEsperado, tokenRetornado);
-        verify(tokenProvider).gerarToken(userId);
+        assertTrue(pinHasher.isHashed(usuario.getPin()));
+        assertTrue(pinHasher.matches("1234", usuario.getPin()));
+        verify(usuarioRepository).save(usuario);
+        verify(tokenProvider).gerarToken(1L);
     }
 
-    // CA02: PIN incorreto deve lançar exceção e não chamar TokenProvider
     @Test
-    void autenticarComPin_pinIncorreto_deveLancarExcecaoSemChamarToken() {
-        // GIVEN (Dado) - usuário 1L com PIN "1234" cadastrado, mas informando "9999"
-        Long userId = 1L;
-        String pinCadastrado = "1234";
-        String pinInformado = "9999";
-        when(usuarioRepository.buscarPinPorUsuarioId(userId)).thenReturn(Optional.of(pinCadastrado));
+    void autenticarComPin_pinHashCorreto_deveEmitirTokenSemRehash() {
+        UsuarioEntity usuario = usuario(pinHasher.hash("1234"));
+        when(usuarioRepository.findById(2L)).thenReturn(Optional.of(usuario));
+        when(tokenProvider.gerarToken(2L)).thenReturn("token-2");
 
-        // WHEN (Quando) / THEN (Então) - deve lançar IllegalArgumentException com mensagem "PIN incorreto"
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
-                () -> authService.autenticarComPin(userId, pinInformado)
-        );
-        assertEquals("PIN incorreto", ex.getMessage());
+        assertEquals("token-2", authService.autenticarComPin(2L, "1234", "client-b"));
+
+        verify(usuarioRepository, never()).save(any());
+        verify(tokenProvider).gerarToken(2L);
+    }
+
+    @Test
+    void autenticarComPin_pinIncorreto_deveRecusar() {
+        when(usuarioRepository.findById(3L)).thenReturn(Optional.of(usuario(pinHasher.hash("1234"))));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> authService.autenticarComPin(3L, "9999", "client-c"));
+
         verify(tokenProvider, never()).gerarToken(any());
     }
 
-    // CA03: PIN com formato inválido deve lançar exceção sem interagir com nenhum mock
     @Test
-    void autenticarComPin_pinFormatoInvalido_deveLancarExcecaoSemInteragirComMocks() {
-        // GIVEN (Dado) - PIN "12a" que não contém 4 dígitos numéricos
-        Long userId = 1L;
-        String pinInvalido = "12a";
+    void autenticarComPin_quintaFalhaBloqueiaNovasTentativasPorClienteEUsuario() {
+        when(usuarioRepository.findById(4L)).thenReturn(Optional.of(usuario(pinHasher.hash("1234"))));
 
-        // WHEN (Quando) / THEN (Então) - deve lançar exceção com mensagem de formato inválido
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
-                () -> authService.autenticarComPin(userId, pinInvalido)
-        );
-        assertEquals("O PIN deve conter exatamente 4 digitos numericos", ex.getMessage());
+        for (int i = 0; i < 5; i++) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> authService.autenticarComPin(4L, "9999", "client-limit"));
+        }
+
+        assertThrows(TooManyLoginAttemptsException.class,
+                () -> authService.autenticarComPin(4L, "1234", "client-limit"));
+        verify(usuarioRepository, times(5)).findById(4L);
+        verify(tokenProvider, never()).gerarToken(any());
+    }
+
+    @Test
+    void autenticarComPin_pinFormatoInvalido_deveFalharAntesDeConsultarRepositorio() {
+        assertThrows(IllegalArgumentException.class,
+                () -> authService.autenticarComPin(5L, "12a", "client-d"));
         verifyNoInteractions(usuarioRepository, tokenProvider);
+    }
+
+    private UsuarioEntity usuario(String pin) {
+        UsuarioEntity usuario = new UsuarioEntity();
+        usuario.setId(1L);
+        usuario.setPin(pin);
+        return usuario;
     }
 }
