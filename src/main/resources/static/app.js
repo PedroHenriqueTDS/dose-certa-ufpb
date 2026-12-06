@@ -10,6 +10,8 @@ const state = {
   prescriptionUrl: null,
 };
 
+const SESSION_STORAGE_KEY = "dosecerta.session.v1";
+
 const pageMeta = {
   overview: { title: "Visão geral", kicker: "DoseCerta" },
   doses: { title: "Agenda de doses", kicker: "Sua rotina" },
@@ -372,9 +374,10 @@ function navigate(page, updateHash = true) {
   requestAnimationFrame(() => $(`#page-${page} h2`)?.focus({ preventScroll: true }));
 }
 
-async function startSession(userId, token) {
+async function startSession(userId, token, persist = true) {
   state.userId = userId.trim();
   state.token = token;
+  if (persist) saveSession(state.userId, token);
   loginScreen.hidden = true;
   appShell.hidden = false;
   updateUserInterface();
@@ -439,6 +442,7 @@ function endSession() {
   window.clearInterval(state.reminderPoll);
   state.reminderPoll = null;
   state.prescriptionUrl = null;
+  clearSavedSession();
   loginForm.reset();
   $("#hide-medication").checked = true;
   renderReminders();
@@ -449,6 +453,57 @@ function endSession() {
   document.title = "DoseCerta";
   userInput.focus();
   updateConnectionStatus();
+}
+
+function saveSession(userId, token) {
+  try {
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ userId, token }));
+  } catch {
+    // The current page session still works if browser storage is unavailable.
+  }
+}
+
+function clearSavedSession() {
+  try {
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch {
+    // No stored session is available to clear when browser storage is disabled.
+  }
+}
+
+async function restoreSession() {
+  let savedSession;
+  try {
+    const serialized = sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (!serialized) return;
+    savedSession = JSON.parse(serialized);
+  } catch {
+    clearSavedSession();
+    return;
+  }
+
+  if (!savedSession?.userId || !savedSession?.token) {
+    clearSavedSession();
+    return;
+  }
+
+  state.userId = String(savedSession.userId);
+  state.token = savedSession.token;
+  try {
+    await requestApi("/doses");
+    await startSession(state.userId, state.token, false);
+  } catch (error) {
+    state.userId = "";
+    state.token = "";
+    if (error.status === 401) {
+      clearSavedSession();
+      const message = $("#login-message");
+      message.textContent = "Sua sessão expirou. Entre novamente.";
+      message.classList.add("visible");
+    } else {
+      showToast(error.message);
+    }
+  }
 }
 
 loginForm.addEventListener("submit", async (event) => {
@@ -960,3 +1015,4 @@ $("#remove-image").addEventListener("click", () => {
 setDefaultReminderDate();
 renderReminders();
 updateConnectionStatus();
+restoreSession();

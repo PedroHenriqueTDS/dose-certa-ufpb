@@ -89,7 +89,7 @@ src/
 O frontend é servido pelo Spring Boot. Após iniciar a aplicação, acesse `http://localhost:8080/`.
 
 - A aba **Criar conta** cria um usuário com identificador numérico escolhido e PIN de 4 dígitos; o PIN é armazenado com hash.
-- O token de login fica somente em memória no navegador.
+- O token de login fica na `sessionStorage` da aba: sobrevive à atualização da página e é apagado ao sair ou fechar a aba.
 - A agenda, os lembretes e as receitas usam a API; lembretes e confirmações de dose têm suporte offline limitado documentado na interface.
 - A foto de receita é armazenada como dado binário no PostgreSQL, limitada a JPG, JPEG ou PNG de até 5 MB.
 - O acesso à receita e à foto exige token do paciente correspondente. Os tokens expiram após 8 horas e são invalidados quando a API reinicia.
