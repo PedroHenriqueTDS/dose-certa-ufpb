@@ -94,6 +94,18 @@ O frontend é servido pelo Spring Boot. Após iniciar a aplicação, acesse `htt
 - A foto de receita é armazenada como dado binário no PostgreSQL, limitada a JPG, JPEG ou PNG de até 5 MB.
 - O acesso à receita e à foto exige token do paciente correspondente. Os tokens expiram após 8 horas e são invalidados quando a API reinicia.
 - As imagens não têm criptografia em nível de aplicação no banco. Esta versão é para desenvolvimento local; criptografia em repouso deve ser implementada antes de uso real.
+
+### Publicação gratuita para demonstração
+
+Uma opção de demonstração é publicar a aplicação Java no [Koyeb](https://www.koyeb.com/) e usar PostgreSQL no [Neon](https://neon.com/). O Koyeb oferece uma instância grátis com 512 MB de RAM e suspende o serviço após uma hora sem tráfego; a primeira abertura pode demorar enquanto ele inicia. O banco Neon também tem limites no plano gratuito. Consulte os limites atuais antes da apresentação.
+
+1. Crie um projeto PostgreSQL no Neon e copie os dados de conexão. No Koyeb, crie um Web Service a partir deste repositório GitHub e selecione a branch `main` com o builder Java.
+2. Configure o comando de execução como `java -XX:MaxRAMPercentage=65 -XX:InitialRAMPercentage=20 -jar target/api-0.0.1-SNAPSHOT.jar`.
+3. Cadastre no Koyeb as variáveis `SPRING_DATASOURCE_URL`, `DB_USERNAME` e `DB_PASSWORD`. Para a URL, use o formato JDBC `jdbc:postgresql://HOST/BASE?sslmode=require`, usando o host, nome da base e credenciais fornecidos pelo Neon.
+4. Aguarde o deploy e abra o domínio `.koyeb.app` gerado. A interface e a API são publicadas no mesmo domínio; não é necessário configurar CORS.
+
+Use somente dados fictícios na demonstração. A hospedagem gratuita serve para apresentação e avaliação, não para armazenar dados reais de saúde.
+
 ### Persistência
 
 PostgreSQL em execução (`ddl-auto=update`) e **H2 em memória** nos testes de repositório (`@DataJpaTest`).
