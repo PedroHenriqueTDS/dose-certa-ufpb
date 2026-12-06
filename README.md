@@ -97,12 +97,12 @@ O frontend é servido pelo Spring Boot. Após iniciar a aplicação, acesse `htt
 
 ### Publicação gratuita para demonstração
 
-Uma opção de demonstração é publicar a aplicação Java no [Koyeb](https://www.koyeb.com/) e usar PostgreSQL no [Neon](https://neon.com/). O Koyeb oferece uma instância grátis com 512 MB de RAM e suspende o serviço após uma hora sem tráfego; a primeira abertura pode demorar enquanto ele inicia. O banco Neon também tem limites no plano gratuito. Consulte os limites atuais antes da apresentação.
+Uma opção de demonstração é publicar a aplicação Java no [Render](https://render.com/) e usar PostgreSQL no [Neon](https://neon.com/). O serviço web gratuito do Render tem 512 MB de RAM e suspende a aplicação após 15 minutos sem tráfego; a primeira abertura pode demorar cerca de um minuto. O banco Neon também tem limites no plano gratuito. Consulte os limites atuais antes da apresentação.
 
-1. Crie um projeto PostgreSQL no Neon e copie os dados de conexão. No Koyeb, crie um Web Service a partir deste repositório GitHub e selecione a branch `main` com o builder Java.
-2. Configure o comando de execução como `java -XX:MaxRAMPercentage=65 -XX:InitialRAMPercentage=20 -jar target/api-0.0.1-SNAPSHOT.jar`.
-3. Cadastre no Koyeb as variáveis `SPRING_DATASOURCE_URL`, `DB_USERNAME` e `DB_PASSWORD`. Para a URL, use o formato JDBC `jdbc:postgresql://HOST/BASE?sslmode=require`, usando o host, nome da base e credenciais fornecidos pelo Neon.
-4. Aguarde o deploy e abra o domínio `.koyeb.app` gerado. A interface e a API são publicadas no mesmo domínio; não é necessário configurar CORS.
+1. Crie um projeto PostgreSQL no Neon e copie os dados de conexão.
+2. No Render, crie um Blueprint a partir deste repositório GitHub e confirme a configuração de `render.yaml`.
+3. Informe `SPRING_DATASOURCE_URL`, `DB_USERNAME` e `DB_PASSWORD` quando solicitado. Para a URL, use o formato JDBC `jdbc:postgresql://HOST/BASE?sslmode=require`, usando host, nome da base e credenciais fornecidos pelo Neon.
+4. Aguarde o deploy e abra o domínio `.onrender.com` gerado. A interface e a API são publicadas no mesmo domínio; não é necessário configurar CORS.
 
 Use somente dados fictícios na demonstração. A hospedagem gratuita serve para apresentação e avaliação, não para armazenar dados reais de saúde.
 
