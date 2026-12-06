@@ -1,5 +1,8 @@
 package com.dosecerta.api.models;
 
+import com.dosecerta.api.security.EncryptedStringConverter;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -19,8 +22,12 @@ public class NotificacaoEntity {
 
     private LocalDateTime horarioAgendado;
 
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(length = 512)
     private String mensagemTelaBloqueio;
 
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(length = 512)
     private String nomeMedicamento;
 
     private boolean ocultarNome;

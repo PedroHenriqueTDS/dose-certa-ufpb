@@ -13,6 +13,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,9 +21,11 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.util.Arrays;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -50,6 +53,9 @@ class ReceitaUploadIntegrationTest {
     @Autowired
     private ReceitaRepository receitaRepository;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @BeforeEach
     void criarPaciente() {
         UsuarioEntity paciente = new UsuarioEntity();
@@ -76,6 +82,13 @@ class ReceitaUploadIntegrationTest {
         ReceitaEntity receita = receitaRepository.findByPacienteIdAndFixadaTrue(PACIENTE_ID)
                 .orElseThrow();
         assertArrayEquals(foto, receita.getImagem());
+
+        byte[] bytesBrutosNoBanco = jdbcTemplate.queryForObject(
+                "SELECT imagem FROM receitas WHERE id = ?",
+                byte[].class,
+                receita.getId());
+        assertFalse(Arrays.equals(foto, bytesBrutosNoBanco),
+                "A imagem armazenada no banco deve estar criptografada em repouso");
 
         mockMvc.perform(get("/api/v1/receitas/paciente/{pacienteId}/fixada/imagem", PACIENTE_ID)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))

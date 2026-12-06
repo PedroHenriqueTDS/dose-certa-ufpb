@@ -186,6 +186,19 @@
                 <label for="register-pin-confirm">Confirme o PIN</label>
                 <input id="register-pin-confirm" name="pinConfirm" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••" required />
               </div>
+              <div class="consent-box" aria-labelledby="consent-title">
+                <strong id="consent-title">Como usamos seus dados (LGPD)</strong>
+                <p>
+                  Guardamos apenas seu identificador numérico, seu PIN protegido por hash,
+                  os horários de doses, lembretes e a foto da receita (criptografada).
+                  O DoseCerta apoia sua rotina e não substitui médicos ou farmacêuticos.
+                  Você pode excluir sua conta e todos os seus dados a qualquer momento em <strong>Perfil</strong>.
+                </p>
+                <label class="consent-check" for="register-consent">
+                  <input id="register-consent" name="consent" type="checkbox" required />
+                  <span>Li e concordo com o uso dos meus dados conforme descrito acima.</span>
+                </label>
+              </div>
               <div id="register-message" class="form-message" role="alert" aria-live="assertive"></div>
               <button class="primary-button login-button" type="submit">Criar conta</button>
             </form>
@@ -531,10 +544,52 @@
               </button>
             </section>
 
-            <aside class="profile-help-card">
-              <span class="card-heading-icon"><svg><use href="#icon-info"></use></svg></span>
-              <h3>Seus dados, com cuidado</h3>
-              <p>O perfil mostra apenas as informações que o DoseCerta disponibiliza hoje. Dados pessoais adicionais poderão aparecer quando houver suporte na API.</p>
+            <aside class="profile-stack">
+              <section class="profile-card" aria-labelledby="change-pin-title">
+                <div class="card-heading">
+                  <span class="card-heading-icon"><svg><use href="#icon-lock"></use></svg></span>
+                  <div><h3 id="change-pin-title">Alterar PIN</h3><p>Atualize seu código de 4 dígitos</p></div>
+                </div>
+                <form id="change-pin-form" novalidate>
+                  <div class="field">
+                    <label for="current-pin">PIN atual</label>
+                    <input id="current-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••" required />
+                  </div>
+                  <div class="field">
+                    <label for="new-pin">Novo PIN (4 dígitos)</label>
+                    <input id="new-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••" required />
+                  </div>
+                  <div class="field">
+                    <label for="new-pin-confirm">Confirme o novo PIN</label>
+                    <input id="new-pin-confirm" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••" required />
+                  </div>
+                  <div id="change-pin-message" class="form-message" role="alert" aria-live="assertive"></div>
+                  <button class="primary-button" type="submit">Salvar novo PIN</button>
+                </form>
+              </section>
+
+              <section class="profile-card danger-card" aria-labelledby="delete-account-title">
+                <div class="card-heading">
+                  <span class="card-heading-icon"><svg><use href="#icon-info"></use></svg></span>
+                  <div><h3 id="delete-account-title">Excluir conta e dados</h3><p>Ação permanente (LGPD)</p></div>
+                </div>
+                <p class="danger-copy">
+                  Esta ação apaga definitivamente sua conta, histórico de doses, lembretes e receita fixada.
+                  Não é possível desfazer.
+                </p>
+                <form id="delete-account-form" novalidate>
+                  <div class="field">
+                    <label for="delete-pin">Confirme seu PIN atual</label>
+                    <input id="delete-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••" required />
+                  </div>
+                  <label class="consent-check" for="delete-confirm">
+                    <input id="delete-confirm" type="checkbox" required />
+                    <span>Entendo que todos os meus dados serão apagados permanentemente.</span>
+                  </label>
+                  <div id="delete-account-message" class="form-message" role="alert" aria-live="assertive"></div>
+                  <button class="secondary-button danger-button danger-submit" type="submit">Excluir minha conta</button>
+                </form>
+              </section>
             </aside>
           </div>
         </section>

@@ -48,5 +48,13 @@ public class OpaqueTokenProvider implements TokenProvider {
         return Optional.of(sessao.userId());
     }
 
+    @Override
+    public void revogarTokensDoUsuario(Long userId) {
+        if (userId == null) {
+            return;
+        }
+        sessoes.entrySet().removeIf(entry -> userId.equals(entry.getValue().userId()));
+    }
+
     private record Sessao(Long userId, Instant expiraEm) {}
 }

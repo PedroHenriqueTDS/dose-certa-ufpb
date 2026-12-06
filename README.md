@@ -68,8 +68,10 @@ src/
 
 | Método | Rota | Descrição |
 |---|---|---|
-| `POST` | `/api/v1/auth/register` | Criar conta com identificador numérico e PIN |
+| `POST` | `/api/v1/auth/register` | Criar conta com identificador numérico, PIN e consentimento LGPD |
 | `POST` | `/api/v1/auth/login` | Autenticação simplificada via PIN |
+| `PATCH` | `/api/v1/auth/pin` | Alterar PIN do usuário autenticado |
+| `DELETE` | `/api/v1/auth/account` | Excluir permanentemente a conta e todos os dados associados |
 | `GET` | `/api/v1/doses` | Consultar doses do paciente autenticado |
 | `POST` | `/api/v1/doses` | Cadastrar dose para o paciente autenticado |
 | `PATCH` | `/api/v1/doses/{id}/concluir` | Registrar dose como concluída |
@@ -93,7 +95,7 @@ O frontend é servido pelo Spring Boot. Após iniciar a aplicação, acesse `htt
 - A agenda, os lembretes e as receitas usam a API; lembretes e confirmações de dose têm suporte offline limitado documentado na interface.
 - A foto de receita é armazenada como dado binário no PostgreSQL, limitada a JPG, JPEG ou PNG de até 5 MB.
 - O acesso à receita e à foto exige token do paciente correspondente. Os tokens expiram após 8 horas e são invalidados quando a API reinicia.
-- As imagens não têm criptografia em nível de aplicação no banco. Esta versão é para desenvolvimento local; criptografia em repouso deve ser implementada antes de uso real.
+- Imagens de receitas e campos sensíveis (medicamentos e mensagens de lembrete) são cifrados em repouso com **AES-256-GCM** (`AesGcmCryptoService`) antes da gravação no banco; em produção, configure a chave de 256 bits em Base64 na variável de ambiente `APP_ENCRYPTION_KEY`.
 
 ### Publicação gratuita para demonstração
 

@@ -1,7 +1,10 @@
 package com.dosecerta.api.models;
 
+import com.dosecerta.api.security.EncryptedBytesConverter;
+import com.dosecerta.api.security.EncryptedStringConverter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -19,9 +22,12 @@ public class ReceitaEntity {
 
     private Long pacienteId;
 
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(length = 1024)
     private String urlImagem;
 
-    @Column(length = 5_242_880)
+    @Convert(converter = EncryptedBytesConverter.class)
+    @Column(length = 5_300_000)
     private byte[] imagem;
 
     private String tipoImagem;

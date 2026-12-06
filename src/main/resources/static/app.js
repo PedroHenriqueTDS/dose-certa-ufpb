@@ -555,6 +555,7 @@ registerForm.addEventListener("submit", async (event) => {
   const identifier = $("#register-user-id").value.trim();
   const pin = $("#register-pin").value.trim();
   const pinConfirm = $("#register-pin-confirm").value.trim();
+  const consentimento = $("#register-consent").checked;
   const message = $("#register-message");
   message.classList.remove("visible");
 
@@ -565,6 +566,8 @@ registerForm.addEventListener("submit", async (event) => {
     errorText = "O PIN deve conter exatamente 4 números.";
   } else if (pin !== pinConfirm) {
     errorText = "Os PINs não coincidem.";
+  } else if (!consentimento) {
+    errorText = "Leia e concorde com o aviso de privacidade antes de criar a conta.";
   }
   if (errorText) {
     message.textContent = errorText;
@@ -578,7 +581,7 @@ registerForm.addEventListener("submit", async (event) => {
   try {
     await requestApi("/auth/register", {
       method: "POST",
-      body: JSON.stringify({ userId: Number(identifier), pin }),
+      body: JSON.stringify({ userId: Number(identifier), pin, consentimento: true }),
     });
     registerForm.reset();
     userInput.value = identifier;
@@ -596,10 +599,95 @@ registerForm.addEventListener("submit", async (event) => {
   }
 });
 
-["#register-pin", "#register-pin-confirm"].forEach((selector) => {
+["#register-pin", "#register-pin-confirm", "#current-pin", "#new-pin", "#new-pin-confirm", "#delete-pin"].forEach((selector) => {
   $(selector).addEventListener("input", (event) => {
     event.currentTarget.value = event.currentTarget.value.replace(/\D/g, "").slice(0, 4);
   });
+});
+
+$("#change-pin-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const pinAtual = $("#current-pin").value.trim();
+  const novoPin = $("#new-pin").value.trim();
+  const confirmarPin = $("#new-pin-confirm").value.trim();
+  const message = $("#change-pin-message");
+  message.classList.remove("visible");
+
+  let errorText = "";
+  if (!/^\d{4}$/.test(pinAtual) || !/^\d{4}$/.test(novoPin)) {
+    errorText = "Informe PINs válidos de 4 números.";
+  } else if (novoPin !== confirmarPin) {
+    errorText = "A confirmação do novo PIN não coincide.";
+  } else if (pinAtual === novoPin) {
+    errorText = "O novo PIN deve ser diferente do atual.";
+  }
+  if (errorText) {
+    message.textContent = errorText;
+    message.classList.add("visible");
+    return;
+  }
+
+  const form = event.currentTarget;
+  const submitButton = form.querySelector('[type="submit"]');
+  submitButton.disabled = true;
+  form.setAttribute("aria-busy", "true");
+  try {
+    await requestApi("/auth/pin", {
+      method: "PATCH",
+      body: JSON.stringify({ pinAtual, novoPin }),
+    });
+    form.reset();
+    endSession();
+    $("#login-message").textContent = "PIN alterado com sucesso. Entre novamente com o novo PIN.";
+    $("#login-message").classList.add("visible");
+  } catch (error) {
+    message.textContent = error.message;
+    message.classList.add("visible");
+  } finally {
+    submitButton.disabled = false;
+    form.removeAttribute("aria-busy");
+  }
+});
+
+$("#delete-account-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const pin = $("#delete-pin").value.trim();
+  const confirmado = $("#delete-confirm").checked;
+  const message = $("#delete-account-message");
+  message.classList.remove("visible");
+
+  if (!/^\d{4}$/.test(pin)) {
+    message.textContent = "Digite seu PIN de 4 dígitos para confirmar.";
+    message.classList.add("visible");
+    return;
+  }
+  if (!confirmado) {
+    message.textContent = "Marque a confirmação de exclusão permanente.";
+    message.classList.add("visible");
+    return;
+  }
+
+  const form = event.currentTarget;
+  const submitButton = form.querySelector('[type="submit"]');
+  submitButton.disabled = true;
+  form.setAttribute("aria-busy", "true");
+  try {
+    await requestApi("/auth/account", {
+      method: "DELETE",
+      body: JSON.stringify({ pin }),
+    });
+    form.reset();
+    try { indexedDB.deleteDatabase("dosecerta-offline"); } catch {}
+    endSession();
+    $("#login-message").textContent = "Conta e todos os seus dados foram excluídos permanentemente.";
+    $("#login-message").classList.add("visible");
+  } catch (error) {
+    message.textContent = error.message;
+    message.classList.add("visible");
+  } finally {
+    submitButton.disabled = false;
+    form.removeAttribute("aria-busy");
+  }
 });
 
 pinInput.addEventListener("input", () => {

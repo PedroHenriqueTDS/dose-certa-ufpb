@@ -7,4 +7,6 @@ import java.util.Optional;
 public interface ReceitaRepository extends JpaRepository<ReceitaEntity, Long> {
 
     Optional<ReceitaEntity> findByPacienteIdAndFixadaTrue(Long pacienteId);
+
+    void deleteByPacienteId(Long pacienteId);
 }

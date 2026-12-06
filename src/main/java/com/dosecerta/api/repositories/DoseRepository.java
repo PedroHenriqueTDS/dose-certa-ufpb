@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface DoseRepository extends JpaRepository<DoseEntity, Long> {
     List<DoseEntity> findByPacienteIdOrderByHorarioProgramadoAsc(Long pacienteId);
+    void deleteByPacienteId(Long pacienteId);
 }
