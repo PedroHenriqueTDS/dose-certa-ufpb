@@ -111,8 +111,9 @@ class NotificacaoRepositoryTest {
         colunas.forEach(coluna -> nomes.add(coluna.toString()));
 
         assertEquals(
-                Set.of("ID", "PACIENTE_ID", "HORARIO_AGENDADO", "MENSAGEM_TELA_BLOQUEIO", "OCULTAR_NOME"),
+                Set.of("ID", "PACIENTE_ID", "HORARIO_AGENDADO", "MENSAGEM_TELA_BLOQUEIO",
+                        "NOME_MEDICAMENTO", "OCULTAR_NOME", "NOTIFICADA"),
                 nomes,
-                "A tabela notificacoes deve guardar apenas a mensagem de tela de bloqueio, sem coluna própria para o nome do remédio");
+                "A tabela notificacoes deve persistir o medicamento e o estado do lembrete, além da mensagem da tela de bloqueio");
     }
 }

@@ -1,0 +1,1 @@
+org.springframework.boot.env.EnvironmentPostProcessor=com.dosecerta.api.config.NeonDatabaseUrlEnvironmentPostProcessor

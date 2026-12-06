@@ -101,7 +101,7 @@ Uma opção de demonstração é publicar a aplicação Java no [Render](https:/
 
 1. Crie um projeto PostgreSQL no Neon e copie os dados de conexão.
 2. No Render, crie um Blueprint a partir deste repositório GitHub e confirme a configuração de `render.yaml`.
-3. Informe `SPRING_DATASOURCE_URL`, `DB_USERNAME` e `DB_PASSWORD` quando solicitado. Para a URL, use o formato JDBC `jdbc:postgresql://HOST/BASE?sslmode=require`, usando host, nome da base e credenciais fornecidos pelo Neon.
+3. Informe a variável `DATABASE_URL` quando solicitado, usando a URL agrupada (`DATABASE_URL`) do Neon. O Spring Boot converte essa URI PostgreSQL em JDBC e extrai usuário e senha sem exibi-los nos logs.
 4. Aguarde o deploy e abra o domínio `.onrender.com` gerado. A interface e a API são publicadas no mesmo domínio; não é necessário configurar CORS.
 
 Use somente dados fictícios na demonstração. A hospedagem gratuita serve para apresentação e avaliação, não para armazenar dados reais de saúde.

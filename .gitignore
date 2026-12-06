@@ -32,3 +32,5 @@ spring-shell.log
 ### OS ###
 .DS_Store
 Thumbs.db
+.neon
+node_modules/
