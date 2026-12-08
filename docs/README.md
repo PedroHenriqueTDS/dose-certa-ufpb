@@ -16,6 +16,7 @@ Centralização de todos os artefatos de Engenharia de Software produzidos pela 
 | Defesa Técnica do DoseCerta (PPTX original) | Apresentação técnica original | [Defesa_Tecnica_DoseCerta.pptx](artefatos/Defesa_Tecnica_DoseCerta.pptx) |
 | Arquitetura do Sistema | Diagrama de componentes UML (PWA + Backend Java + PostgreSQL) e descrição | [arquitetura/README.md](arquitetura/README.md) · [diagrama-arquitetura.png](arquitetura/diagrama-arquitetura.png) |
 | Cartão da Persona (Maria das Dores) | Perfil ilustrado com dores, hábitos e necessidades | [persona_maria_das_dores.png](artefatos/persona_maria_das_dores.png) |
+| Acessibilidade, Desempenho e Evidências | Ajustes de acessibilidade WCAG, Service Worker e validações pendentes | [validacao_bloco5_acessibilidade_desempenho.md](validacao_bloco5_acessibilidade_desempenho.md) |
 
 ---
 

@@ -151,15 +151,21 @@ mvn clean test
 
 | Classe de teste | Tipo | User Story | Testes |
 |---|---|---|---|
-| `AuthServiceTest` | Unitário (Mockito) | US 22 | 3 |
-| `DoseServiceTest` | Unitário (Mockito) | US 21 | 3 |
-| `NotificacaoServiceTest` | Unitário (Mockito) | US 10 | 5 |
-| `NotificacaoControllerTest` | `@WebMvcTest` | US 10 | 4 |
-| `ReceitaServiceTest` | Unitário (Mockito) | US 23 | 7 |
-| `ReceitaControllerTest` | `@WebMvcTest` | US 23 | 4 |
+| `AuthControllerTest` | `@WebMvcTest` | US 22 / US 02 / US 04 | 7 |
+| `AuthServiceTest` | Unitário (Mockito) | US 22 / US 02 / US 04 | 10 |
+| `DoseControllerTest` | `@WebMvcTest` | US 21 | 5 |
+| `DoseServiceTest` | Unitário (Mockito) | US 21 | 8 |
+| `NotificacaoServiceTest` | Unitário (Mockito) | US 10 | 9 |
+| `NotificacaoControllerTest` | `@WebMvcTest` | US 10 | 9 |
+| `ReceitaServiceTest` | Unitário (Mockito) | US 23 | 11 |
+| `ReceitaControllerTest` | `@WebMvcTest` | US 23 | 9 |
+| `ReceitaUploadIntegrationTest` | `@SpringBootTest` | US 23 / RNF 02 | 1 |
 | `NotificacaoRepositoryTest` | `@DataJpaTest` (H2) | US 10 | 5 |
-| `ReceitaRepositoryTest` | `@DataJpaTest` (H2) | US 23 | 8 |
-| **Total** | | | **39** (6 da Sprint 5 + 33 da Sprint 6) |
+| `ReceitaRepositoryTest` | `@DataJpaTest` (H2) | US 23 | 9 |
+| `AesGcmCryptoServiceTest` | Unitário | RNF 02 / US 03 | 3 |
+| `OpaqueTokenProviderTest` | Unitário | US 22 | 3 |
+| `PinHasherTest` | Unitário | US 22 | 2 |
+| **Total** | | | **91** |
 
 Para rodar somente os testes de persistência:
 
