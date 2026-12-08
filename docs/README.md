@@ -23,6 +23,7 @@ Centralização de todos os artefatos de Engenharia de Software produzidos pela 
 
 | Artefato / Sprint | Arquivos no Repositório | Notion |
 |---|---|---|
+| **Backlog Inicial do Produto (US-F01 a US-F12)** | [sprint-1/backlog-inicial.md](sprint-1/backlog-inicial.md) | [Abrir no Notion](https://app.notion.com/p/42c3e3d0687081d58622efb97736be46) |
 | **Backlog Ético (20 US)** | [sprint-1/backlog-etico.md](sprint-1/backlog-etico.md) | [Abrir no Notion](https://app.notion.com/p/3f13e3d0687081eb85ccd86a07851650?v=3f13e3d0687081eea919000cbf98dfd3) |
 | **Sprint 1** | [sprint-1/README.md](sprint-1/README.md) | [Abrir no Notion](https://app.notion.com/p/Sprint-1-DoseCerta-3bf3e3d068708025810ec3d8d0c4993e) |
 | **Sprint 2** | [sprint-2/README.md](sprint-2/README.md) · [prototipos/](sprint-2/prototipos/) | [Abrir no Notion](https://app.notion.com/p/Sprint-2-DoseCerta-03692abfa40049c3ab89f9fb3ac8e6bc) |

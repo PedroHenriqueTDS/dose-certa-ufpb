@@ -36,6 +36,7 @@ Todos os artefatos produzidos ao longo do projeto estão centralizados em [`docs
 
 | Artefato / Sprint | Local no Repositório | Link no Notion |
 |---|---|---|
+| **Backlog Inicial do Produto (US-F01 a US-F12 + Critérios e Rastreabilidade)** | [docs/sprint-1/backlog-inicial.md](docs/sprint-1/backlog-inicial.md) | [Abrir no Notion](https://app.notion.com/p/42c3e3d0687081d58622efb97736be46) |
 | **Backlog de User Stories Éticas (Sprint 1)** | [docs/sprint-1/backlog-etico.md](docs/sprint-1/backlog-etico.md) | [Abrir no Notion](https://app.notion.com/p/3f13e3d0687081eb85ccd86a07851650?v=3f13e3d0687081eea919000cbf98dfd3) |
 | **Sprint 1** | [docs/sprint-1/README.md](docs/sprint-1/README.md) | [Abrir no Notion](https://app.notion.com/p/Sprint-1-DoseCerta-3bf3e3d068708025810ec3d8d0c4993e) |
 | **Sprint 2** (+ protótipos em [prototipos/](docs/sprint-2/prototipos/)) | [docs/sprint-2/README.md](docs/sprint-2/README.md) | [Abrir no Notion](https://app.notion.com/p/Sprint-2-DoseCerta-03692abfa40049c3ab89f9fb3ac8e6bc) |

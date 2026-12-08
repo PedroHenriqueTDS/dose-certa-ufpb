@@ -17,6 +17,7 @@ O DoseCerta é um aplicativo de apoio à rotina de medicação, desenvolvido par
 
 ## 1. Backlog Ético (v1.0)
 
+> As User Stories Éticas abaixo refinam as User Stories do backlog inicial, com critérios de aceitação e a rastreabilidade de cada uma em [backlog-inicial.md](backlog-inicial.md).  
 > 20 histórias · 5 por membro · foco em privacidade, segurança, acessibilidade e limites médicos.  
 > Consulte também a visão tabular completa em [backlog-etico.md](backlog-etico.md).
 
